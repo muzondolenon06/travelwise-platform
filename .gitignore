@@ -31,3 +31,4 @@ android/build/
 # Logs & OS
 scratch/*.log
 .DS_Store
+~$*.docx

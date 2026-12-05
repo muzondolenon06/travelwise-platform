@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   verify_and_deploy:
@@ -29,25 +30,38 @@ jobs:
 
       - name: Run TravelWise verification tests
         run: |
+          node tests/test_hill_ui_redesign.js
+          node tests/test_social_comms.js
           node tests/test_traveler_ui_redesign.js
           node tests/test_operator_trip_logistics.js
           node tests/test_parcel_scanner_integration.js
           node tests/test_private_hire_doc_verification.js
           node tests/test_security_audit.js
 
+      - name: Check Firebase deployment credentials
+        id: firebase_check
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$FIREBASE_SA" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy Live Site to Firebase Hosting
-        if: ${{ github.event_name == 'push' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != '' }}
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.firebase_check.outputs.ready == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'travelwise-zw-2026' }}
           channelId: live
 
       - name: Deploy PR Preview to Firebase Hosting
-        if: ${{ github.event_name == 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != '' }}
+        if: github.event_name == 'pull_request' && steps.firebase_check.outputs.ready == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'travelwise-zw-2026' }}
