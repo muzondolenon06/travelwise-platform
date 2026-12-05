@@ -9,9 +9,8 @@
     const normalizeBaseUrl = (url) => String(url || '').trim().replace(/\/+$/, '');
 
     const config = {
-        // Set this to your live Render.com service URL after deploying via render.yaml,
-        // e.g. 'https://travelwise-api.onrender.com'
-        backendBaseUrl: '',
+        // Live Render.com backend URL (deployed via render.yaml)
+        backendBaseUrl: 'https://travelwise-api-i1ji.onrender.com',
 
         // Local development microservice defaults
         localCvBaseUrl: 'http://localhost:8002',
