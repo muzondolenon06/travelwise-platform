@@ -1,0 +1,16 @@
+{
+  "appId": "com.carpedigital.travelwise",
+  "appName": "TravelWise",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "TravelWiseAR": {
+      "defaultReferenceObject": "standard_card",
+      "volumetricDivisor": 5000,
+      "softCargoCompressionFactor": 0.88
+    }
+  }
+}

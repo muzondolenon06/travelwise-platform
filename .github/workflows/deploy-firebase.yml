@@ -1,0 +1,53 @@
+name: Verify & Deploy TravelWise to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts || npm install --no-audit --no-fund
+
+      - name: Sync web assets to www/
+        run: node tools/sync_www.js
+
+      - name: Run TravelWise verification tests
+        run: |
+          node tests/test_traveler_ui_redesign.js
+          node tests/test_operator_trip_logistics.js
+          node tests/test_parcel_scanner_integration.js
+          node tests/test_private_hire_doc_verification.js
+          node tests/test_security_audit.js
+
+      - name: Deploy Live Site to Firebase Hosting
+        if: ${{ github.event_name == 'push' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live
+
+      - name: Deploy PR Preview to Firebase Hosting
+        if: ${{ github.event_name == 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}

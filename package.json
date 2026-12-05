@@ -1,0 +1,24 @@
+{
+  "name": "travelwise-app-carpe-digital",
+  "version": "3.2.0",
+  "description": "TravelWise Zimbabwe Coach & Parcel Dispatch Platform with Capacitor ARCore & Option B CV Sizing",
+  "main": "app.js",
+  "scripts": {
+    "start": "python -m http.server 8001",
+    "backend:start": "python backend/server.py",
+    "cv:service": "python tools/parcel_cv_service.py",
+    "doc:service": "python tools/doc_verify_service.py",
+    "test": "node tests/test_traveler_ui_redesign.js && node tests/test_operator_trip_logistics.js && node tests/test_parcel_scanner_integration.js && node tests/test_security_audit.js",
+    "sync:www": "node tools/sync_www.js",
+    "deploy:hosting": "node tools/sync_www.js && npx firebase-tools@latest deploy --only hosting",
+    "deploy:all": "node tools/sync_www.js && npx firebase-tools@latest deploy",
+    "cap:init-android": "node tools/sync_www.js && npx @capacitor/cli@6.0.0 add android",
+    "cap:sync": "node tools/sync_www.js && npx @capacitor/cli@6.0.0 sync android",
+    "cap:open-android": "npx @capacitor/cli@6.0.0 open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.0.0",
+    "@capacitor/cli": "6.0.0",
+    "@capacitor/core": "6.0.0"
+  }
+}

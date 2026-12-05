@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TravelWise</string>
+    <string name="title_activity_main">TravelWise</string>
+    <string name="package_name">com.carpedigital.travelwise</string>
+    <string name="custom_url_scheme">com.carpedigital.travelwise</string>
+</resources>

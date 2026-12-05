@@ -1,0 +1,190 @@
+rules_version = '2';
+
+// ============================================================================
+// TravelWise Cloud Firestore Security Rules (Live Hackathon Prototype)
+// ============================================================================
+//
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: travelwise_sync
+// Document ID: {storeId} (strictly whitelisted to 10 platform stores):
+//   - bookings
+//   - parcels
+//   - private_hires
+//   - companies
+//   - timetables
+//   - users
+//   - notifications
+//   - refunds
+//   - resales
+//   - social_posts
+//
+// Fields (every document must contain ALL and ONLY these 3 fields):
+//   - key: string (required, immutable, exact value 'travelwise_v3_' + storeId)
+//   - payload: string (required, JSON-serialized store snapshot, 1..850000 bytes)
+//   - updatedAt: int | float | timestamp (required, positive epoch ms if numeric)
+//
+// Client Access Pattern (`cloud_sync.js`):
+//   - Single-document realtime listeners: onSnapshot(doc(db, 'travelwise_sync', storeId))
+//   - Single-document merge writes: setDoc(docRef, { key, payload, updatedAt }, { merge: true })
+//   - No collection queries (`list`) and no document deletions (`delete`) are used.
+//
+// ============================================================================
+// SECURITY POSTURE & PRODUCTION HARDENING ROADMAP
+// ============================================================================
+//
+// CURRENT PROTOTYPE POSTURE:
+//   This hackathon prototype currently uses client-side TravelWise role
+//   authentication (`auth.js`) prior to integrating Firebase Authentication.
+//   To allow unauthenticated browser demo visitors and hackathon judges to
+//   read and sync the 10 whitelisted stores in live demo mode, `get`, `create`,
+//   and `update` are permitted on `/travelwise_sync/{storeId}` without
+//   `request.auth != null`, strictly bounded by:
+//     1. Exact 10-store document ID whitelist
+//     2. Exact `key == 'travelwise_v3_' + storeId` binding
+//     3. Strict 3-field schema (`hasOnly` + `hasAll`) and CEL type checks
+//     4. 850,000-byte payload size cap to prevent 1 MiB document DoS
+//     5. Explicit denial of `list`, `delete`, subcollections, and all other paths
+//
+// IMPORTANT PII & PRODUCTION WARNING:
+//   Because `travelwise_sync/users` and operational stores are readable and
+//   writable by unauthenticated demo clients in this prototype, DO NOT store
+//   real customer PII or launch to production with open prototype access.
+//
+// HOW TO HARDEN ONCE FIREBASE AUTHENTICATION IS INTEGRATED:
+//   1. Require authentication on all sync operations by adding `isAuthenticated()`
+//      (i.e. `request.auth != null`) to `allow get`, `allow create`, `allow update`.
+//   2. Enforce role-based access control (RBAC) via verified Firebase Auth custom
+//      claims (e.g. `request.auth.token.role in ['admin', 'operator']`) for
+//      privileged stores (`companies`, `timetables`, `refunds`, `users`).
+//   3. Replace the monolithic `travelwise_sync/users` store with per-user
+//      documents `/users/{userId}` guarded by `isOwner(userId)` so PII (emails,
+//      phone numbers) is never readable by other users.
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Helper Functions
+    // ========================================================================
+
+    // Check if the request is from an authenticated Firebase Auth user
+    // (Enable in production once auth.js is migrated to Firebase Auth)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the target user-scoped document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID field on create has not been spoofed
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Verify UID field cannot be reassigned on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist in the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate the document contains only explicitly allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and bounded length (prevents 1 MiB DoS payloads)
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate updatedAt is a positive number (epoch ms) or Firestore timestamp
+    function isValidUpdatedAt(val) {
+      return (val is int && val > 0) ||
+        (val is float && val > 0.0) ||
+        (val is timestamp);
+    }
+
+    // Whitelist ONLY the 10 TravelWise platform sync stores from config.js
+    function isWhitelistedStore(storeId) {
+      return storeId in [
+        'bookings',
+        'parcels',
+        'private_hires',
+        'companies',
+        'timetables',
+        'users',
+        'notifications',
+        'refunds',
+        'resales',
+        'social_posts'
+      ];
+    }
+
+    // ========================================================================
+    // Domain Validator (MANDATORY: invoked on BOTH create and update)
+    // ========================================================================
+
+    function isValidSyncDocument(storeId) {
+      let data = request.resource.data;
+      let allowedFields = ['key', 'payload', 'updatedAt'];
+      return isWhitelistedStore(storeId) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        data.key is string &&
+        data.key == 'travelwise_v3_' + storeId &&
+        validStringLength('payload', 1, 850000) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    // ========================================================================
+    // Collection Rules
+    // ========================================================================
+
+    match /travelwise_sync/{storeId} {
+      // Single-document reads (`onSnapshot` / `getDoc`) for whitelisted stores.
+      // Production hardening: change to `if isAuthenticated() && isWhitelistedStore(storeId);`
+      // and split `users` PII into owner-only `/users/{userId}` documents.
+      allow get: if isWhitelistedStore(storeId);
+
+      // Deny collection-wide queries/enumeration; cloud_sync.js only uses doc() refs.
+      allow list: if false;
+
+      // Validate full schema, key-to-storeId binding, and 850 KB cap on create.
+      // Production hardening: prepend `isAuthenticated() &&` and role/ownership checks.
+      allow create: if isValidSyncDocument(storeId);
+
+      // Validate full schema on update (`setDoc(..., { merge: true })`) and ensure
+      // the key binding remains immutable.
+      // Production hardening: prepend `isAuthenticated() &&` and role/ownership checks.
+      allow update: if isValidSyncDocument(storeId) &&
+        (!('key' in resource.data) || request.resource.data.key == resource.data.key);
+
+      // Explicitly deny all deletes to protect live demo stores from wiping.
+      allow delete: if false;
+    }
+
+    // ========================================================================
+    // Default Deny Catch-All
+    // ========================================================================
+
+    // Deny all reads and writes to any other collection, document, or subcollection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

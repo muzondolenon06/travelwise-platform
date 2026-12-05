@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*env_backup*
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local Databases
+*.db
+
+# Node & Build
+node_modules/
+dist/
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Android Build Artifacts
+android/app/build/
+android/.gradle/
+android/build/
+
+# Logs & OS
+scratch/*.log
+.DS_Store
