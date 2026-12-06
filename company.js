@@ -4,6 +4,9 @@ const companyApp = {
     },
 
     showSection(sectionId) {
+        if (typeof app !== 'undefined' && app.triggerProgressBar) {
+            app.triggerProgressBar(260);
+        }
         const area = document.getElementById('company-content-area');
         if (!area) return;
 
@@ -3340,6 +3343,9 @@ const companyApp = {
     },
 
     showMonitoringTab(tabId) {
+        if (typeof app !== 'undefined' && app.triggerProgressBar) {
+            app.triggerProgressBar(260);
+        }
         const subArea = document.getElementById('monitoring-sub-area');
         if (!subArea) return;
 

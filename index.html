@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-<head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> <title>TravelWise V3</title> <!-- Google Fonts --> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet"> <!-- Leaflet & OSRM CSS --> <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" /> <link rel="stylesheet" href="style.css"> <link rel="stylesheet" href="styles.css">
+<head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> <title>TravelWise V3</title> <style>#app-boot-loader{position:fixed;inset:0;z-index:99999999;background:#030409;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .32s ease,visibility .32s ease;}#app-boot-loader.boot-hidden{opacity:0;visibility:hidden;pointer-events:none;}.boot-spinner-ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#0fb960;border-right-color:#34d399;animation:twBootSpin .8s linear infinite;box-shadow:0 0 24px rgba(15,185,96,.28);}.boot-loader-label{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.72);}@keyframes twBootSpin{to{transform:rotate(360deg);}}</style> <!-- Google Fonts --> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet"> <!-- Leaflet & OSRM CSS --> <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" /> <link rel="stylesheet" href="style.css"> <link rel="stylesheet" href="styles.css">
 </head>
-<body> <div id="toast" class="toast hidden"></div> <!-- GLOBAL TOP PROGRESS LOADING STRIP (PAGE TRANSITIONS) --> <div id="global-top-progress-bar" class="global-top-progress-bar" aria-hidden="true"> <div id="global-progress-fill" class="progress-bar-fill"></div> <div id="global-progress-glow" class="progress-bar-glow"></div> </div> <!-- AUTHENTICATION MODAL --> <div id="auth-modal" class="modal"> <div class="modal-content glass-card" style="max-width: 500px; text-align: left; max-height: 90vh; overflow-y: auto;"> <!-- Login Section -->
+<body> <div id="app-boot-loader" role="status" aria-live="polite" aria-label="Loading TravelWise"><div class="boot-spinner-ring"></div><div class="boot-loader-label">LOADING TRAVELWISE</div></div><script>setTimeout(function(){var b=document.getElementById('app-boot-loader');if(b&&!b.classList.contains('boot-hidden')){b.classList.add('boot-hidden');}},7000);</script> <div id="toast" class="toast hidden"></div> <!-- GLOBAL TOP PROGRESS LOADING STRIP (PAGE TRANSITIONS) --> <div id="global-top-progress-bar" class="global-top-progress-bar" aria-hidden="true"> <div id="global-progress-fill" class="progress-bar-fill"></div> <div id="global-progress-glow" class="progress-bar-glow"></div> </div> <!-- AUTHENTICATION MODAL --> <div id="auth-modal" class="modal"> <div class="modal-content glass-card" style="max-width: 500px; text-align: left; max-height: 90vh; overflow-y: auto;"> <!-- Login Section -->
             <div id="auth-login-section">
                 <div class="hill-auth-brand">
                     <svg class="hill-wing-emblem" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 6L14.2 26.5L15.4 20.5L10.2 10.5L5 6Z" fill="#ffffff"/><path d="M27 6L17.8 26.5L16.6 20.5L21.8 10.5L27 6Z" fill="#ffffff"/><path d="M16 11L18.4 16.5L16 20L13.6 16.5L16 11Z" fill="#0fb960"/></svg>
@@ -26,49 +26,6 @@
                 <div class="hill-auth-footer-link">
                     <span>New to TravelWise?</span>
                     <a href="#" class="hill-inline-link" onclick="authApp.showSection('register-personal')">Create an account</a>
-                </div>
-                <div class="hill-demo-box">
-                    <div class="hill-demo-header">
-                        <strong>WORKSPACE DEMO CREDENTIALS</strong>
-                        <span>Click any role to autofill</span>
-                    </div>
-                    <div class="hill-demo-grid">
-                        <div class="hill-demo-tile" onclick="document.getElementById('login-username').value='CTA-00488A'; document.getElementById('login-password').value='Citadel@25';">
-                            <span class="hill-role-tag tag-admin">ADMIN</span>
-                            <div class="hill-demo-name">Master Admin</div>
-                            <div class="hill-demo-cred"><code>CTA-00488A</code> / <code>Citadel@25</code></div>
-                        </div>
-                        <div class="hill-demo-tile" onclick="document.getElementById('login-username').value='traveler_demo'; document.getElementById('login-password').value='password123';">
-                            <span class="hill-role-tag tag-traveler">TRAVELER</span>
-                            <div class="hill-demo-name">Traveler Demo</div>
-                            <div class="hill-demo-cred"><code>traveler_demo</code> / <code>password123</code></div>
-                        </div>
-                        <div class="hill-demo-tile" style="grid-column:span 2;" onclick="document.getElementById('login-username').value='22357183W21-IA-D038-CT'; document.getElementById('login-password').value='password123';" title="Click to autofill driver credentials">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <span class="hill-role-tag tag-operator">OPERATOR</span>
-                                <span class="hill-demo-bus">BUS IA-D038-CT</span>
-                            </div>
-                            <div class="hill-demo-name">Joseph Mpofu (Driver / Conductor)</div>
-                            <div class="hill-demo-cred"><code>22357183W21-IA-D038-CT</code> / <code>password123</code></div>
-                        </div>
-                    </div>
-                    
-                    <details class="hill-demo-details">
-                        <summary>Bus Company Partner Accounts (Password: <code>password123</code>)</summary>
-                        <div class="hill-demo-company-grid">
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='inter_africa'; document.getElementById('login-password').value='password123';"><strong>Inter Africa</strong><code>inter_africa</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='eagle_liner'; document.getElementById('login-password').value='password123';"><strong>Eagle Liner</strong><code>eagle_liner</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='mukumba_brothers'; document.getElementById('login-password').value='password123';"><strong>Mukumba Brothers</strong><code>mukumba_brothers</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='cag_tours'; document.getElementById('login-password').value='password123';"><strong>CAG Tours</strong><code>cag_tours</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='city_link'; document.getElementById('login-password').value='password123';"><strong>City Link</strong><code>city_link</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='zupco'; document.getElementById('login-password').value='password123';"><strong>ZUPCO</strong><code>zupco</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='stallion_cruise'; document.getElementById('login-password').value='password123';"><strong>Stallion Cruise</strong><code>stallion_cruise</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='rimbi_tours'; document.getElementById('login-password').value='password123';"><strong>Rimbi Tours</strong><code>rimbi_tours</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='intercape'; document.getElementById('login-password').value='password123';"><strong>Intercape</strong><code>intercape</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='greyhound'; document.getElementById('login-password').value='password123';"><strong>Greyhound</strong><code>greyhound</code></div>
-                            <div class="hill-demo-co" onclick="document.getElementById('login-username').value='local_minibus'; document.getElementById('login-password').value='password123';"><strong>Local Minibus</strong><code>local_minibus</code></div>
-                        </div>
-                    </details>
                 </div>
             </div>
 
@@ -112,7 +69,7 @@
                                     <button id="btn-traveler-notifications" class="traveler-circle-btn traveler-bell-circle hill-util-btn" onclick="travelerApp.openAccountSettings('notifications')" title="Notifications & Account Alerts">
                                         <span class="bell-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
                                         <span>ALERTS</span>
-                                        <span class="notif-badge" id="traveler-notif-count">3</span>
+                                        <span class="notif-badge" id="traveler-notif-count" style="display:none;">0</span>
                                     </button>
                                 </div>
                             </div>
@@ -146,19 +103,19 @@
                             <div class="hill-spec-strip" id="traveler-recent-journey-display">
                                 <div class="hill-spec-cell">
                                     <span class="traveler-recent-label hill-spec-label">MOST RECENT JOURNEY</span>
-                                    <span class="recent-date hill-spec-val" id="traveler-recent-date">23/10/2026:</span>
+                                    <span class="recent-date hill-spec-val" id="traveler-recent-date">No trips yet</span>
                                 </div>
                                 <div class="hill-spec-cell">
                                     <span class="hill-spec-label">LAST CORRIDOR</span>
-                                    <span class="recent-route hill-spec-val" id="traveler-recent-route">Harare ➔ Bulawayo,</span>
+                                    <span class="recent-route hill-spec-val" id="traveler-recent-route">—</span>
                                 </div>
                                 <div class="hill-spec-cell">
                                     <span class="hill-spec-label">DISTANCE &amp; TIME</span>
-                                    <span class="recent-metrics hill-spec-val" id="traveler-recent-metrics">287 km, 4 Hours</span>
+                                    <span class="recent-metrics hill-spec-val" id="traveler-recent-metrics">—</span>
                                 </div>
                                 <div class="hill-spec-cell hill-spec-highlight">
                                     <span class="traveler-pending-line hill-spec-label">PENDING JOURNEYS</span>
-                                    <span class="pending-count hill-spec-emerald" id="traveler-pending-count">2</span>
+                                    <span class="pending-count hill-spec-emerald" id="traveler-pending-count">0</span>
                                 </div>
                             </div>
                         </div>
