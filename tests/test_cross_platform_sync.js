@@ -355,6 +355,7 @@ assert(coPricing.passenger.Adult === 25 && coPricing.parcel.docPrice === 7, "Mas
 console.log("\n--- SUITE 4: Master Admin Company Suspension -> Traveller Filtering & Private Hire ---");
 
 travelerApp.openPrivateHire();
+travelerApp.phSetStep(5);
 const phInitialHtml = document.getElementById('traveler-private-hire-container').innerHTML;
 assert(phInitialHtml.includes('Inter Africa') && !phInitialHtml.includes('<option value="operators">') && !phInitialHtml.includes('<option value="timetables">'),
     "Private Hire operator dropdown lists real registered Bus Companies (never COMPANY_DB schema keys like 'operators'/'timetables')");
@@ -479,8 +480,8 @@ assert(Boolean(t1SyncedParcel) && t1SyncedParcel.recipient.includes('BlessingSib
 
 companyApp.showMonitoringTab('ticket-sales');
 const coAfterParcelHtml = document.getElementById('monitoring-sub-area').innerHTML;
-assert(coAfterParcelHtml.includes('$41.25') && coAfterParcelHtml.includes('2 Dispatched Waybills'),
-    "Bus Company Ticket Sales ledger aggregates new Parcel Waybill ($26.00 + $15.25 seed = $41.25 across 2 waybills)");
+assert(coAfterParcelHtml.includes('$26.00') && coAfterParcelHtml.includes('1 Dispatched Waybills'),
+    "Bus Company Ticket Sales ledger aggregates new Parcel Waybill ($26.00 across 1 waybill with clean slate)");
 
 // 6B. In-Transit Food Order -> Operator Food Orders Console
 travelerApp.activateBookingAsCurrentJourney(bookedTicket.ticketId);
@@ -502,8 +503,8 @@ travelerApp.submitPrivateHireRequest();
 
 companyApp.showMonitoringTab('ticket-sales');
 const coAfterHireHtml = document.getElementById('monitoring-sub-area').innerHTML;
-assert(coAfterHireHtml.includes('$2950.00') && coAfterHireHtml.includes('2 Charter Bookings'),
-    "Traveller Private Hire Charter ($1,500.00 + $1,450.00 seed = $2,950.00 across 2 charters) syncs into Bus Company Ledger");
+assert(coAfterHireHtml.includes('$1500.00') && coAfterHireHtml.includes('1 Charter Bookings'),
+    "Traveller Private Hire Charter ($1,500.00 across 1 charter with clean slate) syncs into Bus Company Ledger");
 
 // =============================================================================
 // SUITE 7: RESCHEDULING (T1 -> T2 MOVE), TICKET RESALE & CANCELLATION / ADMIN REFUND SYNC

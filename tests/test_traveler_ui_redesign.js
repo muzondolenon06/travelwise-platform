@@ -144,10 +144,11 @@ assert(cssContent.includes('.traveler-chassis-wrapper') && cssContent.includes('
 assert(cssContent.includes('.traveler-chassis-inner') && cssContent.includes('#e4f1f5'), "Inner canvas uses Driver/Conductor #e4f1f5 ice-teal background");
 assert(cssContent.includes('.traveler-hero-banner') && cssContent.includes('#004d61'), "Hero status banner uses #004d61 teal gradient");
 assert(htmlContent.includes('id="btn-traveler-account-settings"') && htmlContent.includes('id="btn-traveler-notifications"'), "Top circular Account Settings and Notification Bell buttons exist");
-assert(elementsById['traveler-recent-date'].innerText.includes('23/10/2026'), "Hero card displays '23/10/2026:' most recent journey date");
-assert(elementsById['traveler-recent-route'].innerText.includes('Harare ➔ Bulawayo'), "Hero card displays 'Harare ➔ Bulawayo' most recent journey route");
-assert(elementsById['traveler-recent-metrics'].innerText.includes('287 km, 4 Hours'), "Hero card displays '287 km, 4 Hours' metrics");
-assert(elementsById['traveler-pending-count'].innerText === '2', "Hero card displays 'Pending Journeys: 2'");
+assert(elementsById['traveler-recent-date'].innerText === 'No trips yet', "Hero card displays clean-slate 'No trips yet' when travel history is empty");
+assert(elementsById['traveler-recent-route'].innerText === '—', "Hero card displays clean-slate '—' route when travel history is empty");
+assert(elementsById['traveler-recent-metrics'].innerText === '—', "Hero card displays clean-slate '—' metrics when travel history is empty");
+assert(elementsById['traveler-pending-count'].innerText === '0', "Hero card displays 'Pending Journeys: 0' cleanly with no seeded demo trips");
+assert(travelerApp.getAllBookings().length === 0 && travelerApp.getUserNotifications().length === 0, "Clean-slate initialization leaves 0 demo bookings and 0 demo notifications");
 
 console.log("\n--- TEST SUITE 2: Requirement 1 - 'Switch to Cross-border' Database Toggle ---");
 assert(travelRegion === 'Local' && ACTIVE_DB === LOCAL_DB, "Initial database is LOCAL_DB");
@@ -405,6 +406,99 @@ assert(
 );
 
 console.log("\n--- TEST SUITE 5: Requirement 4 - 'Scheduled Journeys' Full Listing ---");
+// Inject deterministic in-test fixture bookings (replacing removed production demo seed)
+const fixtureBookings = travelerApp.getAllBookings();
+fixtureBookings.push(
+    {
+        ticketId: 'TW-BK-8801',
+        ownerUsername: 'traveler_demo',
+        passengerName: 'Test Traveler',
+        passengerPhone: '+263 77 200 1001',
+        region: 'Local',
+        origin: 'Harare',
+        destination: 'Bulawayo',
+        departureStation: 'Roadport',
+        arrivalStation: 'City Hall',
+        via: 'Harare - Gweru - Bulawayo',
+        date: '2026-10-23',
+        displayDate: '23/10/2026',
+        departureTime: '08:00',
+        arrivalTime: '12:00',
+        distanceKm: 287,
+        durationText: '4 Hours',
+        coach: 'Inter Africa',
+        busId: 'IA-038-BYO',
+        busPlate: 'AGZ-4412',
+        seat: '10A',
+        seatCount: 1,
+        passengerTier: 'Adult',
+        unitFare: 20,
+        totalPaid: 20,
+        paymentMethod: 'EcoCash USD',
+        status: 'Completed',
+        isCurrentActive: false
+    },
+    {
+        ticketId: 'TW-BK-9012',
+        ownerUsername: 'traveler_demo',
+        passengerName: 'Test Traveler',
+        passengerPhone: '+263 77 200 1001',
+        region: 'Local',
+        origin: 'Harare',
+        destination: 'Bulawayo',
+        departureStation: 'Roadport',
+        arrivalStation: 'City Hall',
+        via: 'Harare - Gweru - Bulawayo',
+        date: '2026-12-10',
+        displayDate: '10/12/2026',
+        departureTime: '08:00',
+        arrivalTime: '13:00',
+        distanceKm: 439,
+        durationText: '5 Hours',
+        coach: 'Inter Africa',
+        busId: 'IA-038-BYO',
+        busPlate: 'AGZ-4412',
+        seat: '14A',
+        seatCount: 1,
+        passengerTier: 'Adult',
+        unitFare: 20,
+        totalPaid: 20,
+        paymentMethod: 'EcoCash USD',
+        status: 'Scheduled',
+        isCurrentActive: false
+    },
+    {
+        ticketId: 'TW-BK-9045',
+        ownerUsername: 'traveler_demo',
+        passengerName: 'Test Traveler',
+        passengerPhone: '+263 77 200 1001',
+        region: 'Local',
+        origin: 'Harare',
+        destination: 'Masvingo',
+        departureStation: 'Mbare Musika',
+        arrivalStation: 'Mucheke Terminus',
+        via: 'Harare - Beatrice - Masvingo',
+        date: '2026-11-12',
+        displayDate: '12/11/2026',
+        departureTime: '09:30',
+        arrivalTime: '13:30',
+        distanceKm: 292,
+        durationText: '4 Hours',
+        coach: 'CAG Travellers',
+        busId: 'CAG-104-MSV',
+        busPlate: 'AGL-2190',
+        seat: '8C',
+        seatCount: 1,
+        passengerTier: 'Adult',
+        unitFare: 15,
+        totalPaid: 15,
+        paymentMethod: 'Innbucks',
+        status: 'Scheduled',
+        isCurrentActive: false
+    }
+);
+travelerApp.saveAllBookings(fixtureBookings);
+
 travelerApp.openScheduledJourneys();
 const schedHtml = elementsById['traveler-scheduled-journeys-container'].innerHTML;
 assert(schedHtml.includes('Scheduled Journeys (Booked & Upcoming)'), "Scheduled Journeys page renders header");
@@ -436,7 +530,7 @@ travelerApp.activateBookingAsCurrentJourney('TW-BK-9012');
 assert(elementsById['traveler-current-journey-screen'].classList.contains('active'), "When a current journey is active, navigates to Current Journey screen");
 const curJourneyHtml = elementsById['traveler-current-journey-container'].innerHTML;
 assert(curJourneyHtml.includes('TW-BK-9012') && curJourneyHtml.includes('Food Order'), "Active Current Journey displays full journey details and 'Food Order' button");
-assert(curJourneyHtml.includes('Placeholder Interface — In-Transit Food Order Section'), "Food Order section is labeled as Placeholder Interface");
+assert(!curJourneyHtml.includes('Placeholder Interface') && !curJourneyHtml.includes('traveler-placeholder-banner'), "Food Order section removes all Placeholder Interface bars");
 travelerApp.adjustFoodCart('FOOD-01', 2);
 travelerApp.submitInTransitFoodOrder();
 const foodOrders = JSON.parse(localStorage.getItem('travelwise_v3_food_orders') || '[]');
@@ -444,20 +538,20 @@ assert(foodOrders.length >= 1 && foodOrders[0].ticketId === 'TW-BK-9012', "Food 
 const operatorFoodHtml = authApp.renderOperatorFoodView();
 assert(operatorFoodHtml.includes(foodOrders[0].orderId), "Traveller Food Order is synced directly into Bus Driver/Conductor Food Orders view");
 
-console.log("\n--- TEST SUITE 8: Requirement 7 - 'Private Hire' (Placeholder Interface) ---");
+console.log("\n--- TEST SUITE 8: Requirement 7 - 'Private Hire' (No Placeholder Bar) ---");
 travelerApp.openPrivateHire();
 const hireHtml = elementsById['traveler-private-hire-container'].innerHTML;
-assert(hireHtml.includes('Placeholder Interface — Private Hire Section'), "Private Hire is labeled as Placeholder Interface");
+assert(!hireHtml.includes('Placeholder Interface') && !hireHtml.includes('traveler-placeholder-banner'), "Private Hire contains no Placeholder Interface banners");
 assert(hireHtml.includes('Charter Buses & Cargo Trailers'), "Private Hire supports hiring both buses and trailers");
 const hiresBefore = JSON.parse(localStorage.getItem('travelwise_v3_private_hires') || '[]').length;
 travelerApp.submitPrivateHireRequest();
 const hiresAfter = JSON.parse(localStorage.getItem('travelwise_v3_private_hires') || '[]').length;
 assert(hiresAfter === hiresBefore + 1, "Submitting Private Hire charter request creates a new reservation");
 
-console.log("\n--- TEST SUITE 9: Requirement 9 - 'Journey Rescheduling' (Placeholder Interface) ---");
+console.log("\n--- TEST SUITE 9: Requirement 9 - 'Journey Rescheduling' (No Placeholder Bar) ---");
 travelerApp.openRescheduling('TW-BK-9012');
 const reschedHtml = elementsById['traveler-rescheduling-container'].innerHTML;
-assert(reschedHtml.includes('Placeholder Interface — Journey Rescheduling'), "Journey Rescheduling is labeled as Placeholder Interface");
+assert(!reschedHtml.includes('Placeholder Interface') && !reschedHtml.includes('traveler-placeholder-banner'), "Journey Rescheduling contains no Placeholder Interface banners");
 elementsById['resched-new-date'] = { value: '2026-12-01' };
 elementsById['resched-new-coach'] = { value: 'Extra City' };
 elementsById['resched-new-time'] = { value: '14:00' };
@@ -473,7 +567,7 @@ assert(histHtml.includes('TW-BK-8801') && histHtml.includes('23/10/2026') && his
 console.log("\n--- TEST SUITE 11: Requirement 11 - 'Ticket Resale' (Ownership Transfer, $0 Revenue Impact) ---");
 travelerApp.openTicketResale('TW-BK-9045');
 const resaleHtml = elementsById['traveler-resale-container'].innerHTML;
-assert(resaleHtml.includes('Placeholder Interface — Ticket Resale & Ownership Transfer'), "Ticket Resale is labeled as Placeholder Interface");
+assert(!resaleHtml.includes('Placeholder Interface') && !resaleHtml.includes('traveler-placeholder-banner'), "Ticket Resale contains no Placeholder Interface banners");
 elementsById['resale-recipient-username'] = { value: 'nyasha_k' };
 elementsById['resale-recipient-name'] = { value: 'Nyasha Kambanje' };
 elementsById['resale-recipient-phone'] = { value: '+263 77 800 5544' };
@@ -482,10 +576,10 @@ const transferredBooking = travelerApp.getAllBookings().find(b => b.ticketId ===
 assert(transferredBooking.ownerUsername === 'nyasha_k' && transferredBooking.passengerName === 'Nyasha Kambanje', "Ticket Resale transfers ownership of booked journey to recipient TravelWise user");
 assert(transferredBooking.totalPaid === 15 && transferredBooking.status === 'Scheduled', "Ticket Resale does not request refund or reduce revenue collection");
 
-console.log("\n--- TEST SUITE 12: Requirement 8 - 'Journey Cancellation and Refund' (Placeholder Interface) ---");
+console.log("\n--- TEST SUITE 12: Requirement 8 - 'Journey Cancellation and Refund' (No Placeholder Bar) ---");
 travelerApp.openCancellationRefund('TW-BK-9012');
 const cancelHtml = elementsById['traveler-cancellation-container'].innerHTML;
-assert(cancelHtml.includes('Placeholder Interface — Journey Cancellation & Refund'), "Cancellation & Refund is labeled as Placeholder Interface");
+assert(!cancelHtml.includes('Placeholder Interface') && !cancelHtml.includes('traveler-placeholder-banner'), "Cancellation & Refund contains no Placeholder Interface banners");
 travelerApp.submitCancellationAndRefund();
 const cancelledBooking = travelerApp.getAllBookings().find(b => b.ticketId === 'TW-BK-9012');
 assert(cancelledBooking.status === 'Cancelled', "Cancelling updates ticket status to Cancelled");
@@ -497,15 +591,18 @@ travelerApp.onUserLogin();
 assert(elementsById['home-screen'].classList.contains('active') && elementsById['hex-tab-home'].classList.contains('active'), "Home tab is automatically selected upon login");
 travelerApp.navigateBottomTab('chat');
 assert(elementsById['traveler-chat-screen'].classList.contains('active') && elementsById['hex-tab-chat'].classList.contains('active'), "Bottom CHAT button opens Chat screen");
+assert(!elementsById['traveler-chat-container'].innerHTML.includes('Placeholder Interface') && !elementsById['traveler-chat-container'].innerHTML.includes('traveler-placeholder-banner'), "Chat screen removes Placeholder Interface bar");
 travelerApp.navigateBottomTab('map');
 assert(elementsById['map-view-screen'].classList.contains('active') && elementsById['hex-tab-map'].classList.contains('active'), "Bottom Map view button opens Interactive Map screen");
 travelerApp.navigateBottomTab('emergency');
 assert(elementsById['traveler-emergency-screen'].classList.contains('active') && elementsById['hex-tab-emergency'].classList.contains('active'), "Bottom Emergency Contacts button opens Emergency Contacts screen");
+assert(!elementsById['traveler-emergency-container'].innerHTML.includes('Placeholder Interface') && !elementsById['traveler-emergency-container'].innerHTML.includes('traveler-placeholder-banner'), "Emergency Contacts screen removes Placeholder Interface bar");
 travelerApp.navigateBottomTab('search');
 assert(elementsById['traveler-search-screen'].classList.contains('active') && elementsById['hex-tab-search'].classList.contains('active'), "Bottom Search button opens Global Search screen");
+assert(!elementsById['traveler-search-container'].innerHTML.includes('Placeholder Interface') && !elementsById['traveler-search-container'].innerHTML.includes('traveler-placeholder-banner'), "Global Search screen removes Placeholder Interface bar");
 travelerApp.openAccountSettings('profile');
 assert(elementsById['traveler-account-screen'].classList.contains('active'), "Account Settings & Notifications button opens Account Settings screen");
-assert(elementsById['traveler-account-container'].innerHTML.includes('Placeholder Interface — Account Settings & Notifications'), "Account Settings displays Placeholder Interface label");
+assert(!elementsById['traveler-account-container'].innerHTML.includes('Placeholder Interface') && !elementsById['traveler-account-container'].innerHTML.includes('traveler-placeholder-banner'), "Account Settings screen removes Placeholder Interface bar");
 
 console.log("\n--- TEST SUITE 14: Bottom Panel Role & Login Screen Visibility Protection ---");
 // Simulate user on login page

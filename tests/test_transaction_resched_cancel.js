@@ -249,6 +249,46 @@ assert(
 // 4. CANCELLATION & REFUND PORTAL: 3 CATEGORIES, 20% FEE, WALLET 0% FEE & FAINT BAR
 // ============================================================================
 console.log("\n--- 4. Cancellation & Refund Portal: 3 Categories, 20% Fee, 0% Wallet Fee & Ineligible Bar ---");
+// Create test scheduled booking, parcel & private hire fixtures cleanly since production clean-slate has 0 demo items
+travelerApp.saveAllBookings([{
+    ticketId: 'TW-BK-TEST-01',
+    ownerUsername: 'traveler_demo',
+    passengerName: 'Test Traveler',
+    passengerPhone: '+263 77 200 1001',
+    region: 'Local',
+    origin: 'Harare',
+    destination: 'Bulawayo',
+    departureStation: 'Roadport',
+    arrivalStation: 'City Hall',
+    date: '2026-12-10',
+    displayDate: '10/12/2026',
+    departureTime: '08:00',
+    coach: 'Inter Africa',
+    seat: '10A',
+    seatCount: 1,
+    totalPaid: 20,
+    status: 'Scheduled'
+}]);
+travelerApp.saveJSON('travelwise_v3_parcels', [{
+    waybillId: 'PCL-TEST-01',
+    ownerUsername: 'traveler_demo',
+    origin: 'Harare',
+    destination: 'Bulawayo',
+    coach: 'Inter Africa',
+    dispatchDate: '2026-12-10',
+    totalFee: 15.25,
+    status: 'Booked for Dispatch'
+}]);
+travelerApp.saveJSON('travelwise_v3_private_hires', [{
+    hireId: 'PH-TEST-01',
+    ownerUsername: 'traveler_demo',
+    origin: 'Harare',
+    destination: 'Nyanga',
+    preferredCompany: 'Inter Africa',
+    pickupDate: '2026-12-15',
+    estimatedQuote: 1450,
+    status: 'Pending Operator Review'
+}]);
 travelerApp.openCancellationRefund();
 const cancelPortalHtml = elementsById['traveler-cancellation-container'].innerHTML;
 assert(cancelPortalHtml.includes('Journey, Private Hire &amp; Parcel Cancellation and Refund Portal') &&

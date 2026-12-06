@@ -62,6 +62,16 @@ const pictorialEmojiRe = /[\u{1F300}-\u{1FAFF}]/u;
     check(!pictorialEmojiRe.test(content), `${fname} contains ZERO pictorial emojis`);
 });
 
+console.log("\n--- 7. Boot Loader, Slim Top Progress Bar, No Placeholder Bars, Clean Login & Active Auth DB ---");
+const appJsContent = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
+check(html.includes('id="app-boot-loader"') && html.includes('boot-spinner-ring'), "index.html includes centered circular boot loader (#app-boot-loader)");
+check(appJsContent.includes('hideBootLoader()'), "app.js defines hideBootLoader() to dismiss boot overlay once ready");
+check(html.includes('id="global-top-progress-bar"') && appJsContent.includes('.hill-mosaic-tile'), "Slim top progress bar covers Hill UI navigation and buttons");
+check(!html.includes('hill-demo-box') && !html.includes('WORKSPACE DEMO CREDENTIALS'), "Login modal removes Workspace Demo Credentials UI box");
+check(authJs.includes('CTA-00488A') && authJs.includes('traveler_demo') && authJs.includes('22357183W21-IA-D038-CT') && authJs.includes('inter_africa'), "auth.js retains all seeded active login accounts in database");
+check(!appJsContent.includes('traveler-placeholder-banner') && !appJsContent.includes('Placeholder Interface —'), "app.js contains ZERO Placeholder Interface banners");
+check(!appJsContent.includes('TW-BK-8801') && !appJsContent.includes('TW-BK-9012') && !appJsContent.includes('PCL-7741') && !appJsContent.includes('PH-3019'), "app.js contains ZERO seeded demo bookings, parcels, or private hires");
+
 console.log("\n================================================================================");
 console.log(`   HILL HELICOPTERS UI/UX AUDIT SUMMARY: ${passed} / ${passed} CHECKS PASSED (100.0%)`);
 console.log("================================================================================");
