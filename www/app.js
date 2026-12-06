@@ -78,7 +78,7 @@ const app = {
             document.addEventListener('click', (e) => {
                 const target = e.target;
                 if (!target || !target.closest) return;
-                const clickable = target.closest('button, .btn, .btn-primary, .btn-secondary, .btn-danger, .traveler-service-card, .traveler-hex-btn, .operator-nav-btn, .company-nav-btn, .clickable-trip-cell, .operator-dial-btn, [data-navigate], .traveler-step-pill, .traveler-dest-tab, .traveler-poll-card, .traveler-subpage-back, .traveler-back-btn, .operator-window-back-btn');
+                const clickable = target.closest('button, a[onclick], [onclick], .btn, .btn-primary, .btn-secondary, .btn-danger, .traveler-service-card, .traveler-hex-btn, .operator-nav-btn, .company-nav-btn, .clickable-trip-cell, .operator-dial-btn, [data-navigate], .traveler-step-pill, .traveler-dest-tab, .traveler-poll-card, .traveler-subpage-back, .traveler-back-btn, .operator-window-back-btn, .hill-nav-link, .hill-nav-cta-box, .hill-mega-visual-card, .hill-mega-side-btn, .hill-mosaic-tile, .hill-timeline-item, .hill-btn-outline, .hill-btn-white, .hill-util-btn, .hill-dock-item, .stripe-portal-card, .admin-card');
                 if (clickable) {
                     this.triggerProgressBar(280);
                 }
@@ -143,6 +143,17 @@ const app = {
     triggerProgressBar(duration = 260) {
         this.startProgressBar(82, duration);
         this.finishProgressBar(duration);
+    },
+
+    hideBootLoader() {
+        if (typeof document === 'undefined') return;
+        const loader = document.getElementById('app-boot-loader');
+        if (!loader || (loader.classList && loader.classList.contains('boot-hidden'))) return;
+        if (loader.classList) loader.classList.add('boot-hidden');
+        if (loader.setAttribute) loader.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+            if (loader && loader.style) loader.style.display = 'none';
+        }, 360);
     },
 
     init() {
@@ -1431,291 +1442,69 @@ const travelerApp = {
     },
 
     ensureSeedData() {
-        const username = 'traveler_demo';
-        let bookings = this.loadJSON(TRAVELER_BOOKINGS_KEY, null);
-        if (!Array.isArray(bookings) || bookings.length === 0) {
-            bookings = [
-                // Completed Journeys (Req 10 & Home Hero Banner Most Recent Journey)
-                {
-                    ticketId: 'TW-BK-8801',
-                    ownerUsername: username,
-                    passengerName: 'Demo Traveler',
-                    passengerPhone: '+263 77 200 1001',
-                    region: 'Local',
-                    origin: 'Harare',
-                    destination: 'Bulawayo',
-                    departureStation: 'Roadport',
-                    arrivalStation: 'City Hall',
-                    via: 'Harare - Norton - Kadoma - Kwekwe - Gweru - Bulawayo',
-                    date: '2026-10-23',
-                    displayDate: '23/10/2026',
-                    departureTime: '08:00',
-                    arrivalTime: '12:00',
-                    distanceKm: 287,
-                    durationText: '4 Hours',
-                    coach: 'Inter Africa',
-                    busId: 'IA-038-BYO',
-                    busPlate: 'AGZ-4412',
-                    seat: '10A',
-                    seatCount: 1,
-                    passengerTier: 'Adult',
-                    unitFare: 20,
-                    totalPaid: 20,
-                    paymentMethod: 'EcoCash USD',
-                    baggageAllowance: '25kg Standard',
-                    status: 'Completed',
-                    isCurrentActive: false,
-                    rescheduleCount: 0,
-                    bookedAt: '2026-10-20 09:15'
-                },
-                {
-                    ticketId: 'TW-BK-8740',
-                    ownerUsername: username,
-                    passengerName: 'Demo Traveler',
-                    passengerPhone: '+263 77 200 1001',
-                    region: 'Local',
-                    origin: 'Bulawayo',
-                    destination: 'Victoria Falls',
-                    departureStation: 'City Hall',
-                    arrivalStation: 'Chinotimba Terminus',
-                    via: 'Bulawayo - Lupane - Hwange - Victoria Falls',
-                    date: '2026-10-10',
-                    displayDate: '10/10/2026',
-                    departureTime: '07:00',
-                    arrivalTime: '12:30',
-                    distanceKm: 438,
-                    durationText: '5.5 Hours',
-                    coach: 'Extra City',
-                    busId: 'EC-019-VFA',
-                    busPlate: 'AFQ-9021',
-                    seat: '4B',
-                    seatCount: 1,
-                    passengerTier: 'Adult',
-                    unitFare: 25,
-                    totalPaid: 25,
-                    paymentMethod: 'VISA / MasterCard',
-                    baggageAllowance: '25kg Standard',
-                    status: 'Completed',
-                    isCurrentActive: false,
-                    rescheduleCount: 0,
-                    bookedAt: '2026-10-07 14:20'
-                },
-                {
-                    ticketId: 'TW-BK-8615',
-                    ownerUsername: username,
-                    passengerName: 'Demo Traveler',
-                    passengerPhone: '+263 77 200 1001',
-                    region: 'CrossBorder',
-                    origin: 'Harare',
-                    destination: 'Johannesburg',
-                    departureStation: 'Roadport',
-                    arrivalStation: 'Park Station',
-                    via: 'Harare - Masvingo - Beitbridge Border - Polokwane - Pretoria - Johannesburg',
-                    date: '2026-10-14',
-                    displayDate: '14/10/2026',
-                    departureTime: '18:00',
-                    arrivalTime: '10:00 (+1)',
-                    distanceKm: 1125,
-                    durationText: '16 Hours',
-                    coach: 'Intercape',
-                    busId: 'IC-902-JHB',
-                    busPlate: 'GP-882-IC',
-                    seat: '7A',
-                    seatCount: 1,
-                    passengerTier: 'First Class',
-                    unitFare: 75,
-                    totalPaid: 75,
-                    paymentMethod: 'VISA / MasterCard',
-                    baggageAllowance: '40kg Cross-Border',
-                    status: 'Completed',
-                    isCurrentActive: false,
-                    rescheduleCount: 0,
-                    bookedAt: '2026-10-09 11:00'
-                },
-                // Scheduled / Pending Journeys (Req 4 — matches "Pending Journeys: 2" on the sketch!)
-                {
-                    ticketId: 'TW-BK-9012',
-                    ownerUsername: username,
-                    passengerName: 'Demo Traveler',
-                    passengerPhone: '+263 77 200 1001',
-                    region: 'Local',
-                    origin: 'Harare',
-                    destination: 'Bulawayo',
-                    departureStation: 'Roadport',
-                    arrivalStation: 'City Hall',
-                    via: 'Harare - Kadoma - Kwekwe - Gweru - Bulawayo',
-                    date: '2026-12-10',
-                    displayDate: '10/12/2026',
-                    departureTime: '08:00',
-                    arrivalTime: '13:00',
-                    distanceKm: 439,
-                    durationText: '5 Hours',
-                    coach: 'Inter Africa',
-                    busId: 'IA-038-BYO',
-                    busPlate: 'AGZ-4412',
-                    seat: '14A',
-                    seatCount: 1,
-                    passengerTier: 'Adult',
-                    unitFare: 20,
-                    totalPaid: 20,
-                    paymentMethod: 'EcoCash USD',
-                    baggageAllowance: '25kg Standard',
-                    status: 'Scheduled',
-                    isCurrentActive: false,
-                    rescheduleCount: 0,
-                    bookedAt: '2026-10-25 16:40'
-                },
-                {
-                    ticketId: 'TW-BK-9045',
-                    ownerUsername: username,
-                    passengerName: 'Demo Traveler',
-                    passengerPhone: '+263 77 200 1001',
-                    region: 'Local',
-                    origin: 'Harare',
-                    destination: 'Masvingo',
-                    departureStation: 'Mbare Musika',
-                    arrivalStation: 'Mucheke Terminus',
-                    via: 'Harare - Beatrice - Chivhu - Mvuma - Masvingo',
-                    date: '2026-11-12',
-                    displayDate: '12/11/2026',
-                    departureTime: '09:30',
-                    arrivalTime: '13:30',
-                    distanceKm: 292,
-                    durationText: '4 Hours',
-                    coach: 'CAG Travellers',
-                    busId: 'CAG-104-MSV',
-                    busPlate: 'AGL-2190',
-                    seat: '8C',
-                    seatCount: 1,
-                    passengerTier: 'Adult',
-                    unitFare: 15,
-                    totalPaid: 15,
-                    paymentMethod: 'Innbucks',
-                    baggageAllowance: '25kg Standard',
-                    status: 'Scheduled',
-                    isCurrentActive: false,
-                    rescheduleCount: 0,
-                    bookedAt: '2026-10-26 10:05'
+        const CLEAN_SLATE_KEY = 'travelwise_v3_clean_slate_v1';
+        if (!localStorage.getItem(CLEAN_SLATE_KEY)) {
+            [
+                TRAVELER_BOOKINGS_KEY,
+                TRAVELER_PARCELS_KEY,
+                TRAVELER_FOOD_KEY,
+                TRAVELER_HIRE_KEY,
+                TRAVELER_REFUNDS_KEY,
+                TRAVELER_RESALES_KEY,
+                TRAVELER_NOTIFS_KEY,
+                TRAVELER_CHAT_KEY
+            ].forEach(k => this.saveJSON(k, []));
+            try {
+                if (typeof localStorage.length === 'number' && typeof localStorage.key === 'function') {
+                    const keysToClear = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k.startsWith('travelwise_v3_notifs_')) keysToClear.push(k);
+                    }
+                    keysToClear.forEach(k => localStorage.removeItem(k));
                 }
-            ];
-            this.saveJSON(TRAVELER_BOOKINGS_KEY, bookings);
+            } catch (e) {}
+            localStorage.setItem(CLEAN_SLATE_KEY, '1');
         }
 
-        let parcels = this.loadJSON(TRAVELER_PARCELS_KEY, null);
-        if (!Array.isArray(parcels) || parcels.length === 0) {
-            parcels = [
-                {
-                    waybillId: 'PCL-7741',
-                    ownerUsername: username,
-                    region: 'Local',
-                    origin: 'Harare',
-                    destination: 'Bulawayo',
-                    departureStation: 'Roadport',
-                    arrivalStation: 'City Hall',
-                    coach: 'Inter Africa',
-                    departureTime: '08:00',
-                    dispatchDate: '2026-10-28',
-                    category: 'Gadgets',
-                    weightKg: 3.5,
-                    description: 'Laptop & diagnostic accessories in padded case',
-                    senderName: 'Demo Traveler',
-                    senderPhone: '+263 77 200 1001',
-                    receiverName: 'Nomsa Dube',
-                    receiverPhone: '+263 71 890 3312',
-                    receiverId: '08-291044-B-21',
-                    totalFee: 15.25,
-                    status: 'Booked for Dispatch'
-                }
-            ];
-            this.saveJSON(TRAVELER_PARCELS_KEY, parcels);
+        const bookings = this.loadJSON(TRAVELER_BOOKINGS_KEY, null);
+        if (!Array.isArray(bookings)) {
+            this.saveJSON(TRAVELER_BOOKINGS_KEY, []);
         }
 
-        let foodOrders = this.loadJSON(TRAVELER_FOOD_KEY, null);
+        const parcels = this.loadJSON(TRAVELER_PARCELS_KEY, null);
+        if (!Array.isArray(parcels)) {
+            this.saveJSON(TRAVELER_PARCELS_KEY, []);
+        }
+
+        const foodOrders = this.loadJSON(TRAVELER_FOOD_KEY, null);
         if (!Array.isArray(foodOrders)) {
             this.saveJSON(TRAVELER_FOOD_KEY, []);
         }
 
-        let hires = this.loadJSON(TRAVELER_HIRE_KEY, null);
-        if (!Array.isArray(hires) || hires.length === 0) {
-            hires = [
-                {
-                    hireId: 'PH-3019',
-                    ownerUsername: username,
-                    vehicleCategory: 'Bus + Luggage Trailer Combo',
-                    vehicleSpec: '65-Seater Luxury Coach + 2-Ton Enclosed Trailer',
-                    preferredCompany: 'Inter Africa',
-                    origin: 'Harare',
-                    destination: 'Nyanga Resort',
-                    pickupDate: '2026-11-20',
-                    days: 3,
-                    passengers: 58,
-                    estimatedQuote: 1450,
-                    purpose: 'Annual Corporate Retreat Charter',
-                    status: 'Quotation Approved'
-                }
-            ];
-            this.saveJSON(TRAVELER_HIRE_KEY, hires);
+        const hires = this.loadJSON(TRAVELER_HIRE_KEY, null);
+        if (!Array.isArray(hires)) {
+            this.saveJSON(TRAVELER_HIRE_KEY, []);
         }
 
-        let refunds = this.loadJSON(TRAVELER_REFUNDS_KEY, null);
+        const refunds = this.loadJSON(TRAVELER_REFUNDS_KEY, null);
         if (!Array.isArray(refunds)) {
             this.saveJSON(TRAVELER_REFUNDS_KEY, []);
         }
 
-        let resales = this.loadJSON(TRAVELER_RESALES_KEY, null);
+        const resales = this.loadJSON(TRAVELER_RESALES_KEY, null);
         if (!Array.isArray(resales)) {
             this.saveJSON(TRAVELER_RESALES_KEY, []);
         }
 
-        let notifs = this.loadJSON(TRAVELER_NOTIFS_KEY, null);
-        if (!Array.isArray(notifs) || notifs.length === 0) {
-            notifs = [
-                {
-                    id: 'NTF-01',
-                    title: 'Upcoming Trip Reminder: Harare ➔ Bulawayo',
-                    body: 'Your Inter Africa coach (Ticket #TW-BK-9012) departs Roadport at 08:00 on 04/11/2026.',
-                    time: '2 hours ago',
-                    unread: true
-                },
-                {
-                    id: 'NTF-02',
-                    title: 'Cross-Border Schedules Updated',
-                    body: 'New daily departures added for Harare ➔ Lusaka and Harare ➔ Johannesburg.',
-                    time: 'Yesterday',
-                    unread: true
-                },
-                {
-                    id: 'NTF-03',
-                    title: 'Completed Trip Receipt #TW-BK-8801',
-                    body: 'Thank you for travelling Harare ➔ Bulawayo (287 km, 4 Hours) on 23/10/2026.',
-                    time: '3 days ago',
-                    unread: true
-                }
-            ];
-            this.saveJSON(TRAVELER_NOTIFS_KEY, notifs);
+        const notifs = this.loadJSON(TRAVELER_NOTIFS_KEY, null);
+        if (!Array.isArray(notifs)) {
+            this.saveJSON(TRAVELER_NOTIFS_KEY, []);
         }
 
-        let chats = this.loadJSON(TRAVELER_CHAT_KEY, null);
-        if (!Array.isArray(chats) || chats.length === 0) {
-            chats = [
-                {
-                    id: 'MSG-1',
-                    channel: 'TravelWise Support Desk',
-                    sender: 'Support Agent (Tariro)',
-                    role: 'agent',
-                    text: 'Welcome to TravelWise Live Support! How can we assist with your Local or Cross-Border journey today?',
-                    time: '08:30'
-                },
-                {
-                    id: 'MSG-2',
-                    channel: 'Coach Crew (IA-038-BYO)',
-                    sender: 'Conductor Moyo (Inter Africa)',
-                    role: 'agent',
-                    text: 'Boarding at Roadport Bay 4 opens 30 minutes prior to departure. In-transit meal pre-orders are active!',
-                    time: '08:45'
-                }
-            ];
-            this.saveJSON(TRAVELER_CHAT_KEY, chats);
+        const chats = this.loadJSON(TRAVELER_CHAT_KEY, null);
+        if (!Array.isArray(chats)) {
+            this.saveJSON(TRAVELER_CHAT_KEY, []);
         }
     },
 
@@ -1896,20 +1685,20 @@ const travelerApp = {
         // Most Recent Completed Journey (Filtered by active region if available, fallback to latest completed)
         const completed = this.getCompletedBookings();
         const regionCompleted = completed.filter(b => b.region === travelRegion);
-        const recent = regionCompleted[0] || completed[0] || {
-            displayDate: '23/10/2026',
-            origin: 'Harare',
-            destination: 'Bulawayo',
-            distanceKm: 287,
-            durationText: '4 Hours'
-        };
+        const recent = regionCompleted[0] || completed[0] || null;
 
         const dateEl = document.getElementById('traveler-recent-date');
         const routeEl = document.getElementById('traveler-recent-route');
         const metricsEl = document.getElementById('traveler-recent-metrics');
-        if (dateEl) dateEl.innerText = `${recent.displayDate || recent.date}:`;
-        if (routeEl) routeEl.innerText = `${recent.origin} ➔ ${recent.destination},`;
-        if (metricsEl) metricsEl.innerText = `${recent.distanceKm} km, ${recent.durationText}`;
+        if (recent) {
+            if (dateEl) dateEl.innerText = `${recent.displayDate || recent.date}:`;
+            if (routeEl) routeEl.innerText = `${recent.origin} ➔ ${recent.destination},`;
+            if (metricsEl) metricsEl.innerText = `${recent.distanceKm} km, ${recent.durationText}`;
+        } else {
+            if (dateEl) dateEl.innerText = 'No trips yet';
+            if (routeEl) routeEl.innerText = '—';
+            if (metricsEl) metricsEl.innerText = '—';
+        }
 
         // Pending (Scheduled) Journeys Count
         const scheduled = this.getScheduledBookings();
@@ -6494,16 +6283,8 @@ onNewJourneyOriginChange(newOrigin) {
                 </div>
             </div>
 
-            <!-- IN-TRANSIT FOOD ORDER SECTION (Requirement 6 & 14: Placeholder Interface) -->
+            <!-- IN-TRANSIT FOOD ORDER SECTION -->
             <div id="current-journey-food-order-section" class="traveler-form-card" style="display:${this.foodOrderPanelOpen ? 'block' : 'block'}; border:2px solid #f59e0b;">
-                <div class="traveler-placeholder-banner" style="margin-bottom:12px;">
-                    <span class="placeholder-icon"></span>
-                    <div>
-                        <div class="placeholder-title">Placeholder Interface — In-Transit Food Order Section (Design Coming Soon)</div>
-                        <div class="placeholder-desc">Orders placed here are 100% functional and sync directly to the Bus Driver / Conductor's Food Orders console for seat delivery or highway stopover pickup.</div>
-                    </div>
-                </div>
-
                 <div class="traveler-form-section-title">
                     <span> In-Transit Refreshments & Hot Meal Pre-Order Menu (Seat ${current.seat})</span>
                 </div>
@@ -6766,7 +6547,6 @@ onNewJourneyOriginChange(newOrigin) {
                         <div>
                             <div style="font-size:18px; font-weight:800; color:#08283d;">Private Hire — Charter Buses & Cargo Trailers</div>
                             <div style="font-size:11.5px; color:#00e5ff; font-weight:600;">Dedicated Coach Fleet Booking with Verified Legitimacy & Operator Negotiation</div>
-                            <span style="display:none;">Placeholder Interface — Private Hire Section</span>
                         </div>
                     </div>
                     <div style="display:flex; gap:10px; align-items:center;">
@@ -8667,9 +8447,7 @@ onNewJourneyOriginChange(newOrigin) {
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
             </div>
 
-            <span style="display:none;">Placeholder Interface — Journey Cancellation & Refund</span>
-
-            <!-- 3 Category Cards replacing the placeholder banner -->
+            <!-- 3 Category Cards -->
             <div class="cancel-category-grid">
                 <div class="cancel-category-card ${cat === 'journey' ? 'active' : ''}" onclick="travelerApp.selectCancelCategory('journey')">
                     <div class="cancel-cat-icon"></div>
@@ -8950,7 +8728,7 @@ onNewJourneyOriginChange(newOrigin) {
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
             </div>
 
-            <span style="display:none;">Placeholder Interface — Journey Rescheduling</span> ${!selectedTicket ? `
+            ${!selectedTicket ? `
                 <div class="traveler-form-card" style="text-align:center; padding:26px;">
                     <h3>No Scheduled Bookings Available to Reschedule</h3>
                     <button class="traveler-btn-primary" style="margin-top:10px;" onclick="travelerApp.openNewJourney()"> Book a New Journey</button>
@@ -9189,13 +8967,7 @@ onNewJourneyOriginChange(newOrigin) {
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
             </div>
 
-            <div class="traveler-placeholder-banner">
-                <span class="placeholder-icon"></span>
-                <div>
-                    <div class="placeholder-title">Placeholder Interface — Ticket Resale & Ownership Transfer (Design Coming Soon)</div>
-                    <div class="placeholder-desc">Switching ticket ownership transfers the booked journey record to the specified TravelWise user without requesting a refund and without altering Bus Company or Platform revenue collection.</div>
-                </div>
-            </div> ${!selectedTicket ? `
+            ${!selectedTicket ? `
                 <div class="traveler-form-card" style="text-align:center; padding:26px;">
                     <h3>No Scheduled Tickets Available for Ownership Transfer</h3>
                     <p style="font-size:13px; color:#475569;">Book a journey first to transfer or resell a ticket to another TravelWise user.</p>
@@ -9376,14 +9148,6 @@ onNewJourneyOriginChange(newOrigin) {
                     </div>
                 </div>
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
-            </div>
-
-            <div class="traveler-placeholder-banner">
-                <span class="placeholder-icon"></span>
-                <div>
-                    <div class="placeholder-title">Placeholder Interface — Account Settings & Notifications (Design Coming Soon)</div>
-                    <div class="placeholder-desc">Profile updates and notification controls below are 100% functional and persist across your TravelWise session.</div>
-                </div>
             </div>
 
             <div class="traveler-form-grid-2">
@@ -9602,14 +9366,6 @@ onNewJourneyOriginChange(newOrigin) {
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
             </div>
 
-            <div class="traveler-placeholder-banner">
-                <span class="placeholder-icon"></span>
-                <div>
-                    <div class="placeholder-title">Placeholder Interface — Live Chat Console (Design Specifications Coming Soon)</div>
-                    <div class="placeholder-desc">Send messages below to communicate with TravelWise Customer Support or your assigned Coach Conductor.</div>
-                </div>
-            </div>
-
             <div class="traveler-form-card">
                 <div style="display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto; padding:10px; background:#f8fafc; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px;"> ${chats.map(m => `
                         <div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'}; max-width:80%; background:${m.role === 'user' ? '#004d61' : '#fff'}; color:${m.role === 'user' ? '#fff' : '#08283d'}; padding:10px 14px; border-radius:12px; border:1px solid #cbd5e1;">
@@ -9667,14 +9423,6 @@ onNewJourneyOriginChange(newOrigin) {
                     </div>
                 </div>
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
-            </div>
-
-            <div class="traveler-placeholder-banner">
-                <span class="placeholder-icon"></span>
-                <div>
-                    <div class="placeholder-title">Placeholder Interface — Emergency Contacts & SOS (Design Specifications Coming Soon)</div>
-                    <div class="placeholder-desc">Rapid-response highway contacts and 1-click SOS telemetry alert synced with TravelWise Control Center.</div>
-                </div>
             </div>
 
             <div class="traveler-form-card" style="background:linear-gradient(135deg, #7f1d1d, #991b1b); color:#fff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -9748,14 +9496,6 @@ onNewJourneyOriginChange(newOrigin) {
                     </div>
                 </div>
                 <button class="traveler-subpage-back" onclick="travelerApp.navigateBottomTab('home')">← Home</button>
-            </div>
-
-            <div class="traveler-placeholder-banner">
-                <span class="placeholder-icon"></span>
-                <div>
-                    <div class="placeholder-title">Placeholder Interface — Unified Platform Search (Design Specifications Coming Soon)</div>
-                    <div class="placeholder-desc">Filter routes, bus operators, and schedules across ${travelRegion} database and jump straight into booking or schedule comparison.</div>
-                </div>
             </div>
 
             <div class="traveler-form-card">
@@ -9912,4 +9652,9 @@ if (typeof global !== 'undefined') {
 window.onload = () => {
     app.init();
     travelerApp.init();
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => app.hideBootLoader());
+    } else {
+        app.hideBootLoader();
+    }
 };
